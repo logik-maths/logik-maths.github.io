@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logik</title>
+<meta name="claude:search" content="Page d'accueil de Logik, un service qui corrige les copies de maths de première spécialité. L'élève envoie la photo de sa copie et de l'énoncé, et reçoit une note détaillée avec la logique de chaque erreur, sans la réponse toute faite. Style futuriste sombre : une copie scannée par une interface d'analyse, le modèle d'une correction détaillée avec barres de points par question, des panneaux en verre et des lueurs bleues.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#070a14;--ink:#eef2ff;--soft:#9aa6c7;--blue:#3d7bff;--cyan:#5ee1ff;--red:#ff4d5a;--glass:rgba(255,255,255,.05);--edge:rgba(140,170,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0;font-weight:700}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,96px);padding-inline:max(5vw,16px);position:relative}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:12px;background:var(--blue);color:#fff;font:700 17px "Space Grotesk",sans-serif;text-decoration:none;border:0;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 10px 40px rgba(61,123,255,.45);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.ghost{background:transparent;box-shadow:0 0 0 1px var(--edge) inset}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:18px;backdrop-filter:blur(10px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{overflow:hidden;background:radial-gradient(60% 70% at 75% 30%,rgba(61,123,255,.28),transparent 70%),radial-gradient(40% 50% at 10% 90%,rgba(94,225,255,.12),transparent 70%)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(140,170,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,255,.07) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 60% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 60% 40%,#000 20%,transparent 75%)}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 12px 10px 20px;margin-bottom:clamp(36px,6vw,72px)}
+.logo{font:700 26px "Space Grotesk",sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--cyan);box-shadow:0 0 14px var(--cyan);transform:rotate(45deg)}
+nav .btn{min-height:44px;padding:0 18px;font-size:15px}
+.navr{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,72px);align-items:center}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:14px;color:#cfe0ff;margin-bottom:22px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#3ef0a0;box-shadow:0 0 10px #3ef0a0}
+.hero h1{font-size:clamp(38px,5.6vw,60px);letter-spacing:-1.5px}
+.lead{font-size:18px;color:var(--soft);max-width:34em;margin:22px 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.note{font-size:14px;color:#7f8bb0;margin-top:16px}
+.scan{position:relative;padding:22px}
+.corner{position:absolute;width:26px;height:26px;border-color:var(--cyan);border-style:solid;opacity:.8}
+.c1{top:0;left:0;border-width:2px 0 0 2px}.c2{top:0;right:0;border-width:2px 2px 0 0}.c3{bottom:0;left:0;border-width:0 0 2px 2px}.c4{bottom:0;right:0;border-width:0 2px 2px 0}
+.copy{position:relative;overflow:hidden;background-color:#f7f9ff;background-image:linear-gradient(#dbe3f7 1px,transparent 1px),linear-gradient(90deg,#dbe3f7 1px,transparent 1px);background-size:22px 22px;border-radius:8px;padding:26px 22px 30px 44px;color:#1d2f8f;font:500 24px/1.5 Caveat,cursive}
+.copy::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:#f2a0a0}
+.copy .q{color:#28314f;font:600 14px/1.4 Inter,sans-serif;margin-bottom:10px}
+.wrong{background:rgba(255,77,90,.14);outline:2px solid var(--red);outline-offset:2px;border-radius:4px;padding:0 4px}
+.beam{position:absolute;left:0;right:0;height:70px;top:-70px;background:linear-gradient(transparent,rgba(61,123,255,.22) 80%,rgba(94,225,255,.9));border-bottom:2px solid var(--cyan);animation:sweep 4.5s ease-in-out infinite}
+@keyframes sweep{0%{top:-70px}60%,100%{top:100%}}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.chip{padding:10px 12px;border-radius:12px;font-size:13px;color:var(--soft)}
+.chip b{display:block;color:var(--ink);font:700 18px "Space Grotesk",sans-serif}
+.chip.err b{color:var(--red)}
+.tip{margin-top:10px;padding:14px 16px;border-radius:12px;border-left:3px solid var(--red);font-size:15px;color:#e3e8fb}
+.tip span{color:var(--red);font-weight:600}
+.ex{display:block;color:#6c789e;font-size:13px;margin-top:10px;text-align:center}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hud .chip:last-child{grid-column:1/-1}}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <nav class="glass"><a class="logo" href="#"><i></i>Logik</a><div class="navr"><a class="btn ghost" href="#espace">Mon espace</a><a class="btn" href="#envoyer">Envoie ta copie</a></div></nav>
+  <div class="hgrid">
+   <div>
+    <span class="tag glass">Test gratuit · première spé maths</span>
+    <h1>Comprends enfin pourquoi tu as faux.</h1>
+    <p class="lead">Prends ta copie de maths en photo. Logik la note comme un vrai correcteur et t'explique la logique de chaque erreur, sans te donner la réponse toute faite. Puis tu t'entraînes jusqu'à ce que l'erreur ne revienne plus.</p>
+    <div class="cta"><a class="btn" href="#envoyer">Envoie ta copie gratuitement</a><a class="btn ghost" href="#comment">Comment ça marche</a></div>
+    <p class="note">Idéal pour te remettre à niveau avant janvier : ton contrôle du trimestre, un DM ou un exercice.</p>
+   </div>
+   <div>
+    <div class="scan">
+     <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+     <div class="copy" role="img" aria-label="Exemple de copie analysée, avec une erreur de signe surlignée">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="q">Exercice 2 — Résoudre dans ℝ : 2x² − 3x − 5 = 0</div>
+      Δ = b² − 4ac<br>
+      Δ = (−3)² − 4 × 2 × (−5)<br>
+      <span class="wrong">Δ = 9 − 40 = −31</span><br>
+      Δ &lt; 0 donc pas de solution.
+     </div>
+     <div class="hud">
+      <div class="chip glass">Note<b>1 / 4</b></div>
+      <div class="chip glass err">Erreur<b>Ligne 3</b></div>
+      <div class="chip glass">Type<b>Calcul · signe</b></div>
+     </div>
+     <div class="tip glass"><span>Logique :</span> avec c = −5, que vaut −4ac ? Refais le calcul de Δ, puis regarde combien de solutions tu obtiens.</div>
+    </div>
+    <span class="ex">Exemple de correction</span>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.sec h2{font-size:clamp(30px,4.2vw,46px);letter-spacing:-1px;margin-bottom:32px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;padding:26px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:rgba(61,123,255,.15);border:1px solid rgba(94,225,255,.5);color:var(--cyan);font:700 20px "Space Grotesk",sans-serif;margin-bottom:18px;box-shadow:0 0 20px rgba(94,225,255,.2)}
+.steps h3{font-size:22px;margin-bottom:8px}
+.steps p{margin:0;color:var(--soft)}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec band" id="comment">
+ <div class="wrap">
+  <h2>Comment ça marche</h2>
+  <ol class="steps">
+   <li class="glass"><h3>Envoie ta copie</h3><p>Une photo de ta copie et une photo de l'énoncé. Sans l'énoncé, on ne peut pas corriger correctement.</p></li>
+   <li class="glass"><h3>Reçois ta correction</h3><p>Ta note, ce que tu as réussi, et pour chaque erreur : où elle est, son type et la logique pour raisonner juste. Un indice, jamais la réponse.</p></li>
+   <li class="glass"><h3>Entraîne-toi</h3><p>Un nouvel exercice sur la même notion, dans un autre contexte, jusqu'à ce que l'erreur ne revienne plus. Si ça bloque, on reprend la notion plus tard.</p></li>
+  </ol>
+ </div>
+</section>
+
+<style>
+.full{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{padding:clamp(20px,3vw,32px)}
+.card h3{font-size:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.card h3 b{color:var(--red)}
+.pts{display:grid;gap:10px;margin-bottom:20px}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;color:#cfd8f3}
+.bar{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cyan);border-radius:6px}
+.bar.low i{background:var(--red)}
+.item{padding:14px 16px;border-radius:12px;margin-top:10px;font-size:15px;color:#dbe2f8}
+.item strong{display:block;font:700 15px "Space Grotesk",sans-serif;margin-bottom:4px}
+.ok{background:rgba(62,240,160,.08);border:1px solid rgba(62,240,160,.3)}.ok strong{color:#3ef0a0}
+.ko{background:rgba(255,77,90,.08);border:1px solid rgba(255,77,90,.35)}.ko strong{color:var(--red)}
+.hint{background:rgba(94,225,255,.07);border:1px solid rgba(94,225,255,.35)}.hint strong{color:var(--cyan)}
+.next{background:rgba(61,123,255,.1);border:1px solid rgba(61,123,255,.45)}.next strong{color:#8fb0ff}
+.side p{color:var(--soft);margin:0 0 14px}
+.side h3{font-size:24px;margin-bottom:14px}
+@media(max-width:860px){.full{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec band" id="exemple">
+ <div class="wrap">
+  <h2>Ce que tu reçois vraiment</h2>
+  <div class="full">
+   <div class="card glass">
+    <h3>Ta copie corrigée <b>12 / 20</b></h3>
+    <div class="pts">
+     <div class="pt">Question 1<span>5 / 5</span><div class="bar"><i style="width:100%"></i></div></div>
+     <div class="pt">Question 2<span>2 / 6</span><div class="bar low"><i style="width:33%"></i></div></div>
+     <div class="pt">Question 3<span>3 / 5</span><div class="bar"><i style="width:60%"></i></div></div>
+     <div class="pt">Rédaction<span>2 / 4</span><div class="bar low"><i style="width:50%"></i></div></div>
+    </div>
+    <div class="item ok"><strong>Réussi</strong>Ce que tu maîtrises déjà, pour que tu saches sur quoi t'appuyer.</div>
+    <div class="item ko"><strong>Chaque erreur</strong>Où elle est (question, ligne), son type (calcul, méthode, rédaction ou cours pas su) et la logique : pourquoi c'est faux et comment il fallait raisonner.</div>
+    <div class="item hint"><strong>Un indice</strong>Une piste pour refaire la question toi-même. Jamais la réponse toute faite.</div>
+    <div class="item next"><strong>Un nouvel exercice</strong>Même notion, autre contexte, jusqu'à ce que l'erreur ne revienne plus.</div>
+   </div>
+   <div class="side">
+    <h3>Le détail, pas juste une note</h3>
+    <p>Chaque copie est notée question par question, comme au contrôle. Tu vois où tu gagnes des points et où tu les perds.</p>
+    <p>Chaque erreur est classée : calcul, méthode, rédaction ou cours pas su. C'est ce qui permet de savoir quoi retravailler en priorité.</p>
+    <p>Si tu envoies un contrôle entier, tu reçois d'abord un bilan avec les 2 ou 3 erreurs qui t'ont coûté le plus de points, puis un exercice à la fois.</p>
+    <span class="ex" style="text-align:left">Exemple de correction</span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.diff{background:linear-gradient(180deg,transparent,rgba(61,123,255,.08) 30%,transparent)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.col{padding:28px}
+.col h3{font-size:22px;margin-bottom:14px}
+.col ul{margin:0;padding:0;list-style:none}
+.col li{margin:10px 0;padding-left:26px;position:relative}
+.them{color:var(--soft)}
+.them li::before{content:"×";position:absolute;left:0;color:#6c789e;font-weight:700}
+.us{border-color:rgba(94,225,255,.55);box-shadow:0 0 40px rgba(61,123,255,.25)}
+.us h3{color:var(--cyan)}
+.us li::before{content:"✓";position:absolute;left:0;color:var(--cyan);font-weight:700}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec diff band">
+ <div class="wrap">
+  <h2>Pas un solveur. Un correcteur.</h2>
+  <div class="cols">
+   <div class="col glass them"><h3>Une appli qui résout l'exercice</h3><ul><li>Te donne la réponse</li><li>Ne regarde pas ce que tu as écrit</li><li>Ne t'apprend pas à rédiger</li></ul></div>
+   <div class="col glass us"><h3>Logik</h3><ul><li>Corrige ta propre copie, ligne par ligne</li><li>Te montre où ta logique casse</li><li>Note aussi la rédaction, comme au contrôle</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.soon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.soon div{padding:24px}
+.soon h3{font-size:20px;margin-bottom:8px}
+.soon p{margin:0;color:var(--soft)}
+.soon span{display:inline-block;font-size:13px;color:var(--cyan);border:1px solid rgba(94,225,255,.4);border-radius:999px;padding:3px 10px;margin-bottom:14px}
+@media(max-width:760px){.soon{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec band">
+ <div class="wrap">
+  <h2>Bientôt dans Logik</h2>
+  <div class="soon">
+   <div class="glass"><span>Bientôt</span><h3>Des points pour l'effort</h3><p>Exercice refait, erreur corrigée, jours d'affilée : tu gagnes des points en progressant, pas seulement en ayant déjà un bon niveau.</p></div>
+   <div class="glass"><span>Bientôt</span><h3>Un classement entre amis</h3><p>Un classement chaque semaine avec tes potes, remis à zéro le lundi, pour que tout le monde ait sa chance.</p></div>
+   <div class="glass"><span>Bientôt</span><h3>Les notions qui reviennent</h3><p>Une notion qui bloque deux fois est mise de côté, puis reproposée quelques jours plus tard, quand tu es prêt.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.send .panel{max-width:760px;padding:clamp(24px,4vw,44px);border-color:rgba(94,225,255,.4);background:linear-gradient(135deg,rgba(61,123,255,.16),rgba(255,255,255,.03))}
+.send p{font-size:17px;color:#cfd8f3}
+.send ul{padding-left:20px;color:#cfd8f3}
+.tally{margin-top:22px;border-top:1px solid var(--edge);padding-top:18px}.tally iframe{display:block;min-height:420px}
+</style>
+<section class="sec send band" id="envoyer">
+ <div class="wrap">
+  <div class="panel glass">
+   <h2>Envoie ta copie</h2>
+   <p>Pendant le test, le service est gratuit pour les élèves de première spécialité maths. Prépare :</p>
+   <ul>
+    <li>une photo nette de ta copie ;</li>
+    <li>si tu l'as, une photo de l'énoncé (facultatif) ;</li>
+    <li>ton e-mail et un code secret à 4 chiffres, pour ouvrir ton espace.</li>
+   </ul>
+   <div class="tally"><iframe id="tallyForm" data-tally-src="https://tally.so/embed/ArJ76k?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="620" frameborder="0" marginheight="0" marginwidth="0" title="Envoie ta copie"></iframe></div>
+   
+  </div>
+ </div>
+</section>
+
+<style>
+.login{max-width:560px;padding:clamp(22px,4vw,36px)}
+.login h2{margin-bottom:10px}
+.login p{color:var(--soft);margin:0 0 18px}
+.login label{display:block;font-size:14px;color:#cfd8f3;margin:12px 0 6px}
+.login input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--edge);background:#0d1326;color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
+.login input:focus{outline:2px solid var(--cyan);border-color:transparent}
+.login .btn{margin-top:18px;width:100%}
+#msg{margin-top:14px;font-size:15px;color:#cfd8f3;min-height:1.5em}
+#msg a{color:var(--cyan)}
+</style>
+<section class="sec band" id="espace">
+ <div class="wrap">
+  <form class="login glass" id="loginForm">
+   <h2>Mon espace</h2>
+   <p>Retrouve tes corrections et ton suivi avec ton e-mail et ton code secret.</p>
+   <label for="em">Ton e-mail</label><input id="em" type="email" autocomplete="email" required placeholder="ton.email@gmail.com">
+   <label for="cd">Ton code secret</label><input id="cd" inputmode="numeric" maxlength="4" required placeholder="4 chiffres">
+   <button class="btn" type="submit">Ouvrir mon espace</button>
+   <div id="msg" role="status"></div>
+  </form>
+ </div>
+</section>
+
+<style>
+.faq details{border-bottom:1px solid var(--edge);padding:14px 0;max-width:840px}
+.faq summary{font:600 18px "Space Grotesk",sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.faq p{margin:6px 0 4px;color:var(--soft)}
+footer{border-top:1px solid var(--edge);color:var(--soft);font-size:14px}
+footer .logo{color:var(--ink);font-size:22px}
+</style>
+<section class="sec faq band">
+ <div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>C'est vraiment gratuit ?</summary><p>Oui, pendant toute la période de test. Une version complète, payante, sera proposée ensuite à ceux qui le souhaitent.</p></details>
+  <details><summary>Pour quelles classes ?</summary><p>Pour l'instant, uniquement les maths de première spécialité. D'autres niveaux et matières viendront plus tard.</p></details>
+  <details><summary>En combien de temps je reçois ma correction ?</summary><p>En général en moins d'une heure. Elle apparaît directement dans ton espace : clique sur « Mon espace » et entre ton e-mail et ton code secret.</p></details>
+  <details><summary>Que deviennent mes photos ?</summary><p>Elles servent uniquement à corriger ta copie. Elles ne sont ni publiées ni partagées, et sont supprimées à la fin du test.</p></details>
+  <details><summary>J'ai moins de 15 ans</summary><p>Demande l'accord d'un de tes parents avant d'envoyer ta copie.</p></details>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><a class="logo" href="#"><i></i>Logik</a><p>Comprendre la logique de ses erreurs en maths.</p></div>
+</footer>
+
+
+<script src="assets/logik.js"></script>
+<script>
+{
+ /* Formulaire intégré : on transmet la notion et l'exercice venant de l'onglet « S'entraîner » */
+ const fr = document.getElementById('tallyForm');
+ const q = new URLSearchParams(location.search);
+ let src = fr.dataset.tallySrc;
+ ['notion', 'exercice'].forEach(p => { if (q.get(p)) src += '&' + p + '=' + encodeURIComponent(q.get(p)); });
+ fr.dataset.tallySrc = src;
+ const loadTally = () => { if (window.Tally) Tally.loadEmbeds(); else fr.src = src; };
+ const ts = document.createElement('script'); ts.src = 'https://tally.so/widgets/embed.js'; ts.onload = loadTally; ts.onerror = loadTally; document.body.append(ts);
+ if (q.get('exercice')) {
+  const p = document.querySelector('#envoyer .panel > p');
+  if (p) p.textContent = 'Envoie la photo de ta copie pour l\u2019exercice d\u2019entraînement « ' + q.get('notion') + ' ». Pas besoin de l\u2019énoncé : Logik sait déjà de quel exercice il s\u2019agit.';
+ }
+ /* Copie bien envoyée depuis ce téléphone : on s'en souvient pour l'écran d'attente */
+ window.addEventListener('message', e => {
+  if (!/tally\.so$/.test(new URL(e.origin).hostname)) return;
+  let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
+  if (d && d.event === 'Tally.FormSubmitted') { try { localStorage.setItem('logik-envoi', String(Date.now())); } catch (err) {} }
+ });
+
+ /* Déjà connecté sur ce téléphone : « Mon espace » ouvre directement l'espace */
+ if (Logik.store.get()) document.querySelectorAll('a[href="#espace"]').forEach(a => a.href = 'espace.html');
+
+ /* Connexion */
+ const f = document.getElementById('loginForm'), msg = document.getElementById('msg'), btn = f.querySelector('button');
+ const essayer = async k => {
+  msg.textContent = 'Vérification…'; btn.disabled = true;
+  try {
+   const data = await Logik.lire(k);
+   if (data) { Logik.store.set(k); location.href = 'espace.html'; return; }
+   msg.textContent = '';
+   let t = 0; try { t = +localStorage.getItem('logik-envoi') || 0; } catch (err) {}
+   if (Date.now() - t < 3 * 3600e3) attente(k);
+   else {
+    const er = document.createElement('b'); er.style.color = 'var(--red)'; er.textContent = 'E-mail ou code incorrect.';
+    msg.append(er, ' Vérifie-les : ce sont ceux que tu as mis dans le formulaire. (Copie envoyée depuis un autre appareil il y a moins d\u2019une heure ? Elle est en cours de correction.)');
+   }
+  } catch (err) {
+   msg.textContent = 'Connexion impossible pour l\u2019instant. Vérifie ton réseau et réessaie.';
+  } finally { btn.disabled = false; }
+ };
+ f.addEventListener('submit', e => {
+  e.preventDefault();
+  essayer(Logik.cle(document.getElementById('em').value, document.getElementById('cd').value));
+ });
+
+ /* Écran d'attente : copie envoyée mais pas encore corrigée */
+ function attente(k) {
+  let o = document.getElementById('attente');
+  if (!o) {
+   const st = document.createElement('style');
+   st.textContent = '#attente{position:fixed;inset:0;z-index:50;background:rgba(7,10,20,.97);display:grid;place-items:center;padding:20px;overflow:auto}#attente[hidden]{display:none}#attente .box{max-width:520px;width:100%;padding:30px 26px}#attente h2{font:700 28px "Space Grotesk",sans-serif;margin:22px 0 6px}#attente p{color:var(--soft);margin:8px 0}#attente .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:22px 0 10px}#attente .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 14px var(--cyan);transition:width 1s}#attente .eta{font:700 20px "Space Grotesk",sans-serif;color:var(--cyan)}#attente .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}#attente small{display:block;color:var(--soft);margin-top:18px;font-size:13px}';
+   document.head.append(st);
+   o = document.createElement('div'); o.id = 'attente'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+   o.innerHTML = '<div class="box glass"><a class="logo"><i></i>Logik</a><h2>Ta correction est en route</h2><p>Ton espace s\u2019ouvrira dès que ta copie sera corrigée.</p><div class="bar"><i></i></div><p>Encore environ <span class="eta"></span></p><div class="row"><button class="btn" type="button" data-r>Réessayer</button><button class="btn ghost" type="button" data-c>Fermer</button></div><small>Tu as peut-être tapé un autre e-mail ou code que dans le formulaire ? Ferme et vérifie-les.</small></div>';
+   document.body.append(o);
+   o.querySelector('[data-c]').onclick = () => { o.hidden = true; clearInterval(attente.t); };
+  }
+  o.querySelector('[data-r]').onclick = async () => { o.hidden = true; await essayer(k); };
+  o.hidden = false;
+  const tick = () => {
+   const now = new Date(), m = now.getMinutes() + now.getSeconds() / 60;
+   const left = Math.max(1, Math.ceil(((47 - m + 60) % 60) + 10));
+   o.querySelector('.eta').textContent = left + ' min';
+   o.querySelector('.bar i').style.width = Math.max(5, Math.min(95, 100 - left / 70 * 100)) + '%';
+  };
+  tick(); clearInterval(attente.t); attente.t = setInterval(tick, 20000);
+ }
+}
+</script>
+</body>
+</html>

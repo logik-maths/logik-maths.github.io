@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon espace · Logik</title>
+<meta name="claude:search" content="Espace personnel d'un élève sur Logik, le service de correction de copies de maths de première spécialité. En arrivant, l'élève voit sa dernière correction et sa prochaine étape, puis peut ouvrir le détail de chaque exercice, la liste des notions à retravailler, sa progression et l'historique de ses copies. Style futuriste sombre avec panneaux en verre et lueurs bleues.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#070a14;--ink:#eef2ff;--soft:#9aa6c7;--blue:#3d7bff;--cyan:#5ee1ff;--red:#ff4d5a;--green:#3ef0a0;--orange:#ffb86b;--glass:rgba(255,255,255,.05);--edge:rgba(140,170,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg) radial-gradient(60% 40% at 80% 0%,rgba(61,123,255,.22),transparent 70%) no-repeat;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0;font-weight:700}
+.band{padding:clamp(18px,3.5vw,40px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--blue);color:#fff;font:700 16px "Space Grotesk",sans-serif;text-decoration:none;border:0;cursor:pointer;box-shadow:0 8px 30px rgba(61,123,255,.4)}
+.ghost{background:transparent;box-shadow:0 0 0 1px var(--edge) inset}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.ex{font-size:13px;color:#6c789e}
+h2.sec{font-size:clamp(24px,3.2vw,32px);margin-bottom:16px}
+
+.view:not([hidden]){animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.more-b{background:none;border:0;color:var(--cyan);font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 0;min-height:36px}
+.rest[hidden]{display:none}
+.blk.todo-n h3{color:var(--soft)}
+.chip.na{color:var(--soft)}
+@media(max-width:560px){.top .btn{min-height:42px;padding:0 14px;font-size:14px}.logo{font-size:21px}h2.sec{margin-bottom:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font:700 24px "Space Grotesk",sans-serif;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo i{width:11px;height:11px;border-radius:3px;background:var(--cyan);box-shadow:0 0 14px var(--cyan);transform:rotate(45deg)}
+.hi{font-size:clamp(30px,4.6vw,44px);letter-spacing:-1px;margin:6px 0 18px}
+.view[hidden]{display:none}
+header.band{padding-bottom:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.card{padding:clamp(18px,3vw,28px)}
+.lbl{font-size:14px;color:var(--soft);margin:0 0 8px}
+.last h3{font-size:20px;margin-bottom:6px}
+.big{font:700 clamp(44px,7vw,64px)/1 "Space Grotesk",sans-serif;margin:12px 0 4px}
+.big small{font-size:.4em;color:var(--soft)}
+.last .date{color:var(--soft);font-size:14px;margin-bottom:18px}
+.step{border-color:rgba(94,225,255,.5);background:linear-gradient(135deg,rgba(61,123,255,.18),rgba(255,255,255,.03))}
+.step p.txt{font-size:17px;margin:0 0 18px;color:#e3e8fb}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.run{margin-top:18px;font-size:13px;color:var(--soft)}
+.run b{color:var(--cyan)}
+.track{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width 1s linear}
+.empty{padding:28px;text-align:center;color:var(--soft)}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+#chargement{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft)}
+#chargement[hidden]{display:none}
+#chargement .spin{width:42px;height:42px;margin:0 auto 16px;border-radius:50%;border:3px solid rgba(94,225,255,.2);border-top-color:var(--cyan);animation:tourne 1s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+</style>
+<div id="chargement" role="status"><div><div class="spin"></div>Ouverture de ton espace…</div></div>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><a class="logo" href="#accueil"><i></i>Logik</a><a class="btn" href="index.html#envoyer">Envoyer une copie</a></div>
+ </div>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:rgba(7,10,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,12px);scrollbar-width:none;scroll-snap-type:x proximity}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs a{flex:none;scroll-snap-align:start;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;color:var(--soft);text-decoration:none;font:600 15px Inter,sans-serif}
+.tabs a:hover,.tabs a.on{background:rgba(61,123,255,.18);color:var(--ink)}
+</style>
+<nav class="tabs" aria-label="Onglets"><div class="wrap">
+ <a href="#accueil">Accueil</a><a href="#derniere">Correction</a><a href="#entrainement">S'entraîner</a><a href="#travail">À travailler</a><a href="#progres">Progrès</a><a href="#historique">Historique</a>
+</div></nav>
+
+<section class="band view" id="accueil">
+ <div class="wrap">
+  <h1 class="hi" id="hi">Salut !</h1>
+  <p class="ex" id="exNote"></p>
+  <div class="hero" id="hero"></div>
+ </div>
+</section>
+
+<style>
+.sum{padding:18px 20px;margin-bottom:14px}
+.sum p{margin:0 0 6px;color:#dbe2f8}
+details.c{margin-bottom:10px}
+details.c summary{list-style:none;cursor:pointer;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;min-height:56px}
+details.c summary::-webkit-details-marker{display:none}
+details.c summary::after{content:"+";grid-column:2;grid-row:1/3;justify-self:end;display:none}
+.ttl{font:700 17px "Space Grotesk",sans-serif}
+.sub{font-size:13px;color:var(--soft)}
+.note{font:700 20px "Space Grotesk",sans-serif;grid-row:span 2;text-align:right}
+.note.lo,.big.lo{color:var(--red)}.note.mid,.big.mid{color:var(--orange)}.note.hi2,.big.hi2{color:var(--green)}
+.body{padding:0 20px 20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:10px;font-size:15px}
+.bar{grid-column:1/-1;height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--cyan)}
+.row.low .bar i{background:var(--red)}
+.item{padding:12px 14px;border-radius:12px;margin-top:10px;font-size:15px;color:#dbe2f8}
+.item strong{display:block;font:700 15px "Space Grotesk",sans-serif;margin-bottom:3px}
+.ok{background:rgba(62,240,160,.08);border:1px solid rgba(62,240,160,.3)}.ok strong{color:var(--green)}
+.ko{background:rgba(255,77,90,.08);border:1px solid rgba(255,77,90,.35)}.ko strong{color:var(--red)}
+.hint{background:rgba(94,225,255,.07);border:1px solid rgba(94,225,255,.35)}.hint strong{color:var(--cyan)}
+.next{background:rgba(61,123,255,.1);border:1px solid rgba(61,123,255,.45)}.next strong{color:#8fb0ff}
+.grp-t{font:600 15px Inter,sans-serif;color:var(--soft);margin:18px 0 10px}
+</style>
+<section class="band view" id="derniere">
+ <div class="wrap"><h2 class="sec">Ma correction</h2><div id="last"></div></div>
+</section>
+
+<style>
+.sum{padding:clamp(20px,3vw,30px);margin-bottom:22px}
+.sum .row1{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sum h3{font-size:20px}
+.sum .start{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:rgba(94,225,255,.07);border:1px solid rgba(94,225,255,.35);color:#e3e8fb}
+.sum .start b{color:var(--cyan);display:block;font:700 14px "Space Grotesk",sans-serif;margin-bottom:2px}
+.why{margin-top:14px}
+.why summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:44px;display:flex;align-items:center}
+.list{display:grid;gap:8px}
+.ex-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:14px 18px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s}
+.ex-row:hover{border-color:rgba(94,225,255,.6);transform:translateX(3px)}
+.ex-row .n{font:700 16px "Space Grotesk",sans-serif}
+.ex-row .s{font-size:13px;color:var(--soft)}
+.chip{grid-row:span 2;font:700 15px "Space Grotesk",sans-serif;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);display:flex;gap:8px;align-items:center}
+.chip i{font-style:normal;color:var(--soft);font-size:18px}
+.chip.lo{color:var(--red)}.chip.mid{color:var(--orange)}.chip.hi2{color:var(--green)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);text-decoration:none;font-size:15px;margin-bottom:8px}
+.back:hover{color:var(--ink)}
+.exo-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.exo-h h2{font-size:clamp(22px,3vw,30px);max-width:30ch}
+.blk{padding:18px 20px;margin-bottom:12px}
+.blk h3{font-size:16px;margin-bottom:8px}
+.blk p{margin:0;color:#dbe2f8}
+.blk.ok h3{color:var(--green)}.blk.ko h3{color:var(--red)}.blk.nx h3{color:#8fb0ff}
+.err{padding:12px 0;border-top:1px solid var(--edge)}.err:first-of-type{border-top:0;padding-top:4px}
+.err b{display:block;font:600 14px Inter,sans-serif;color:#ffb3b9;margin-bottom:4px}
+.reveal{background:rgba(94,225,255,.07);border:1px solid rgba(94,225,255,.35);color:var(--cyan);border-radius:12px;min-height:48px;width:100%;font:700 15px "Space Grotesk",sans-serif;cursor:pointer;margin-bottom:12px}
+.hintbox{display:none}.hintbox.on{display:block}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
+</style>
+<section class="band view" id="exo">
+ <div class="wrap" id="exoBody"></div>
+</section>
+<style>
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.theme{padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.theme h3{font-size:18px}
+.theme p{margin:0;color:var(--soft);font-size:14px}
+.theme .btn{align-self:flex-start;margin-top:6px}
+.tag{display:inline-block;align-self:flex-start;font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid rgba(94,225,255,.5);color:var(--cyan)}
+.tag.done{border-color:rgba(62,240,160,.5);color:var(--green)}
+.lvl{display:inline-block;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:10px;border:1px solid rgba(94,225,255,.5);color:var(--cyan)}
+.lvl.hard{border-color:rgba(255,184,107,.6);color:var(--orange)}
+.harder{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;margin-top:12px;border-color:rgba(255,184,107,.45);background:rgba(255,184,107,.07)}
+.harder b{font-family:"Space Grotesk",sans-serif}
+.enonce{padding:clamp(20px,3vw,28px);margin-bottom:12px;font-size:17px;line-height:1.7}
+.step-n{color:var(--soft);font-size:14px;margin:0 0 10px}
+.go{padding:18px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-color:rgba(61,123,255,.5);background:rgba(61,123,255,.1)}
+.go b{font-family:"Space Grotesk",sans-serif}
+@media(max-width:700px){.themes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band view" id="entrainement">
+ <div class="wrap"><h2 class="sec">S'entraîner</h2><p class="lbl" style="margin-bottom:16px">Choisis une notion, fais les exercices sur papier, puis envoie ta copie : elle sera corrigée automatiquement.</p><div class="themes" id="themes"></div></div>
+</section>
+<style>
+.goal{padding:clamp(18px,3vw,26px);margin-bottom:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:700 20px "Space Grotesk",sans-serif}
+.goal h3{font-size:19px;margin-bottom:4px}
+.goal p{margin:0;color:var(--soft);font-size:15px}
+.sub-t{font:700 15px "Space Grotesk",sans-serif;color:var(--soft);margin:22px 0 10px}
+.nt{margin-bottom:10px}
+.nt summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;min-height:56px}
+.nt summary::-webkit-details-marker{display:none}
+.rank{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(61,123,255,.18);color:var(--cyan);font:700 15px "Space Grotesk",sans-serif;grid-row:span 2}
+.nt .nm{font:700 16px "Space Grotesk",sans-serif}
+.nt .arrow{grid-row:span 2;color:var(--soft);transition:transform .2s}
+.nt[open] .arrow{transform:rotate(90deg)}
+.steps4{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--soft);flex-wrap:wrap}
+.dot{width:22px;height:6px;border-radius:6px;background:rgba(255,255,255,.12)}
+.dot.on{background:var(--cyan)}.dot.ok{background:var(--green)}
+.nt-b{padding:0 18px 18px}
+.gist{margin:0 0 4px;color:#dbe2f8;font-size:15px}
+.gist b{color:var(--red);font-weight:600}
+.detail[hidden]{display:none}
+.mini{padding:12px 14px;border-radius:12px;margin-top:10px;font-size:15px;color:#dbe2f8}
+.mini b{display:block;font:700 14px "Space Grotesk",sans-serif;margin-bottom:3px}
+.mini.ko{background:rgba(255,77,90,.08);border:1px solid rgba(255,77,90,.35)}.mini.ko b{color:var(--red)}
+.mini.rule{background:rgba(94,225,255,.07);border:1px solid rgba(94,225,255,.35)}.mini.rule b{color:var(--cyan)}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;cursor:pointer;font-size:15px}
+.check input{width:22px;height:22px;accent-color:var(--cyan)}
+.nt-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.nt.done .rank{background:rgba(62,240,160,.15);color:var(--green)}
+</style>
+<section class="band view" id="travail">
+ <div class="wrap"><h2 class="sec">À travailler</h2><div id="trav"></div></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:16px}
+.kpi b{display:block;font:700 28px "Space Grotesk",sans-serif}
+.kpi span{color:var(--soft);font-size:14px}
+.types{padding:20px}
+.types h3{font-size:18px;margin-bottom:14px}
+.types .bar i{background:var(--red)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band view" id="progres">
+ <div class="wrap"><h2 class="sec">Ma progression</h2><div class="kpis" id="kpis"></div><div class="types glass"><h3>Mes erreurs, par type</h3><div id="types"></div></div></div>
+</section>
+
+<section class="band view" id="historique">
+ <div class="wrap"><h2 class="sec">Historique</h2><div id="hist"></div></div>
+</section>
+
+<footer class="band" style="color:var(--soft);font-size:14px;border-top:1px solid var(--edge)"><div class="wrap">Logik · Ton espace est privé. <a href="#" id="logout" style="color:var(--cyan)">Se déconnecter</a></div></footer>
+
+<script src="assets/logik.js"></script>
+<script>
+function demarrer(ELEVE) {
+/* ================================================================== */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const fr = n => String(n).replace('.', ',');
+const isNum = c => typeof c.note === 'number';
+const isBilan = c => /bilan\s*$/i.test(c.titre || '');
+const C = ELEVE.copies || [];
+const prenom = ELEVE.prenom && ELEVE.prenom !== 'toi' ? ELEVE.prenom : '';
+$('hi').textContent = prenom ? 'Salut ' + prenom : 'Salut !';
+if (ELEVE.exemple) $('exNote').textContent = 'Exemple d\u2019espace élève';
+
+/* Regroupe chaque copie envoyée : un bilan + ses exercices (du 1er au dernier) */
+const R = C.slice().reverse();
+const groups = [];
+for (let i = 0; i < R.length; i++) {
+ const c = R[i];
+ if (c.groupe) {
+  const g = {head: null, items: []};
+  while (i < R.length && R[i].groupe === c.groupe) { (isBilan(R[i]) && !g.head ? (g.head = R[i]) : g.items.push(R[i])); i++; }
+  i--; if (!g.head) g.head = g.items.shift(); groups.push(g);
+ } else if (isBilan(c)) {
+  const g = {head: c, items: []};
+  while (i + 1 < R.length && R[i + 1].date === c.date && !R[i + 1].groupe && !isBilan(R[i + 1])) g.items.push(R[++i]);
+  groups.push(g);
+ } else groups.push({head: c, items: []});
+}
+const tone = c => { if (!isNum(c)) return ''; const r = c.sur ? c.note / c.sur : 0; return r < .4 ? 'lo' : r < .7 ? 'mid' : 'hi2'; };
+const score = c => isNum(c) ? fr(c.note) + ' / ' + fr(c.sur) : '–';
+const clean = t => String(t || '').replace(/\s*–\s*bilan\s*$/i, '');
+const short = t => String(t || '').replace(/^.*?–\s*/, '');
+/* Notions d'entraînement : tous les « nouvel exercice », rangés par notion */
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const themeOf = c => cap((c.notion || String(c.titre || '').replace(/^.*?:\s*/, '').replace(/\s*\(.*\)\s*$/, '')).trim());
+const themes = [];
+const C2 = C.slice().reverse();
+C2.forEach(c => {
+ if (isBilan(c) || !isNum(c) || !c.exercice) return;
+ const name = themeOf(c);
+ let th = themes.find(x => x.name.toLowerCase() === name.toLowerCase());
+ if (!th) { th = {name, ex: [], err: 0}; themes.push(th); }
+ th.ex.push({texte: c.exercice, indice: c.indice, texte2: c.exercice2, indice2: c.indice2, date: c.date, src: c});
+ th.err += (c.erreurs || []).length;
+});
+themes.sort((a, b) => (b.err > 0) - (a.err > 0));
+const themeIndex = c => themes.findIndex(x => x.name.toLowerCase() === themeOf(c).toLowerCase());
+const formFor = (th, txt, lv) => 'index.html?notion=' + encodeURIComponent(th.name) + '&exercice=' + encodeURIComponent((lv === 2 ? '[Niveau 2] ' : '') + String(txt).slice(0, 500)) + '#envoyer';
+const firstSentence = t => { const m = String(t || '').match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : String(t || ''); };
+const more = txt => { const s = String(txt || ''), f = firstSentence(s); return f.length < s.length - 3 ? `${esc(f)} <span class="rest" hidden>${esc(s.slice(f.length))}</span><button class="more-b" type="button" data-more>Lire la suite</button>` : esc(s); };
+const untreated = c => isNum(c) && c.note === 0 && /non traité|rien de rédigé/i.test(c.reussi || '');
+
+/* Accueil */
+const last = groups[0];
+if (!last) {
+ $('hero').innerHTML = `<div class="card glass empty" style="grid-column:1/-1">Tu n\u2019as pas encore de correction. Envoie ta première copie : elle apparaîtra ici.</div>`;
+} else {
+ const h = last.head;
+ $('hero').innerHTML = `
+  <div class="card glass last">
+   <p class="lbl">Ta dernière correction</p>
+   <h3>${esc(clean(h.titre))}</h3>
+   <div class="big ${tone(h)}">${isNum(h) ? fr(h.note) + '<small> / ' + fr(h.sur) + '</small>' : '–'}</div>
+   <p class="date">${esc(h.date)}${last.items.length ? ' · ' + last.items.length + ' exercices corrigés' : ''}</p>
+   <a class="btn" href="#derniere">Voir ma correction</a>
+  </div>
+  <div class="card glass step">
+   <p class="lbl">Ta prochaine étape</p>
+   <p class="txt">${esc(isNum(h) ? h.indice : h.exercice)}</p>
+   <div class="acts"><a class="btn" href="#travail">Mes priorités</a><a class="btn ghost" href="#entrainement">S\u2019entraîner</a></div>
+   <p class="run">Copie envoyée ? Prochaine correction automatique dans <b id="mins">–</b></p>
+   <div class="track"><i id="pbar"></i></div>
+  </div>`;
+}
+
+/* Écran « correction » d'une copie : résumé + liste des exercices */
+const correction = gi => {
+ const g = groups[gi]; if (!g) return '<div class="glass empty">Rien pour l\u2019instant.</div>';
+ const h = g.head;
+ if (!g.items.length) return exercise(gi, -1);
+ return `
+  ${gi > 0 ? '<a class="back" href="#historique">← Historique</a>' : ''}
+  <div class="sum glass">
+   <div class="row1"><div><p class="lbl">${esc(h.date)}</p><h3>${esc(clean(h.titre))}</h3></div><div class="big ${tone(h)}" style="margin:0">${isNum(h) ? fr(h.note) + '<small> / ' + fr(h.sur) + '</small>' : '–'}</div></div>
+   <div class="start"><b>Par où commencer</b>${esc(h.indice)}</div>
+   ${(h.erreurs || []).length ? `<details class="why"><summary>Pourquoi cette note ? (${h.erreurs.length} points clés)</summary>${h.erreurs.map(e => `<div class="err"><b>${esc(e.ou)}</b>${more(e.logique)}</div>`).join('')}</details>` : ''}
+  </div>
+  <p class="lbl">Clique sur un exercice pour voir sa correction</p>
+  <div class="list">${g.items.map((c, k) => `
+   <a class="ex-row glass" href="#e-${gi}-${k}">
+    <span class="n">${esc(short(c.titre))}</span>
+    <span class="chip ${untreated(c) ? 'na' : tone(c)}">${untreated(c) ? 'Non traité' : score(c)}<i>›</i></span>
+    <span class="s">${untreated(c) ? 'Voir la méthode' : (c.erreurs || []).length ? (c.erreurs.length + ' point' + (c.erreurs.length > 1 ? 's' : '') + ' à revoir') : 'Rien à revoir'}</span>
+   </a>`).join('')}</div>`;
+};
+
+/* Écran d'un exercice : une seule chose à la fois */
+const exercise = (gi, k) => {
+ const g = groups[gi]; if (!g) return '';
+ const c = k < 0 ? g.head : g.items[k]; if (!c) return '';
+ const many = k >= 0;
+ const prev = many && k > 0 ? `<a class="btn ghost" href="#e-${gi}-${k - 1}">← Exercice précédent</a>` : '<span></span>';
+ const next = many && k < g.items.length - 1 ? `<a class="btn" href="#e-${gi}-${k + 1}">Exercice suivant →</a>` : `<a class="btn" href="index.html#envoyer">Envoyer ma copie</a>`;
+ return `
+  <a class="back" href="${many ? (gi === 0 ? '#derniere' : '#c-' + gi) : '#accueil'}">← ${many ? 'Tous les exercices' : 'Accueil'}</a>
+  <div class="exo-h"><h2>${esc(many ? short(c.titre) : clean(c.titre))}</h2><div class="big ${tone(c)}" style="margin:0">${isNum(c) ? fr(c.note) + '<small> / ' + fr(c.sur) + '</small>' : '–'}</div></div>
+  ${c.points && c.points.length ? `<div class="blk glass">${c.points.map(p => `<div class="row ${p[2] && p[1] / p[2] < .5 ? 'low' : ''}"><span>${esc(p[0])}</span><span>${fr(p[1])} / ${fr(p[2])}</span><div class="bar"><i style="width:${p[2] ? p[1] / p[2] * 100 : 0}%"></i></div></div>`).join('')}</div>` : ''}
+  <div class="blk glass ${untreated(c) ? 'todo-n' : 'ok'}"><h3>${untreated(c) ? 'Pas encore traité' : isNum(c) ? 'Ce qui est réussi' : 'Pourquoi'}</h3><p>${esc(c.reussi)}</p></div>
+  ${(c.erreurs || []).length ? `<div class="blk glass ko"><h3>${untreated(c) ? 'La méthode à connaître' : c.erreurs.length > 1 ? 'Tes ' + c.erreurs.length + ' erreurs' : 'Ton erreur'}</h3>${c.erreurs.map(e => `<div class="err"><b>${esc(e.ou)} · ${esc(e.type)}</b>${more(e.logique)}</div>`).join('')}</div>` : ''}
+  ${isNum(c) ? `<button class="reveal" type="button" data-hint>Besoin d\u2019aide ? Voir l\u2019indice</button><div class="blk glass hintbox"><h3 style="color:var(--cyan)">Indice</h3><p>${esc(c.indice)}</p></div>` : `<div class="blk glass"><h3 style="color:var(--cyan)">Ce qu\u2019il faut envoyer</h3><p>${esc(c.indice)}</p></div>`}
+  ${isNum(c) && themeIndex(c) >= 0 ? `<div class="go glass"><b>Un exercice d\u2019entraînement t\u2019attend sur cette notion</b><a class="btn" href="#t-${themeIndex(c)}-0">S\u2019entraîner</a></div>` : (!isNum(c) ? `<div class="blk glass nx"><h3>Comment faire</h3><p>${esc(c.exercice)}</p></div>` : '')}
+  <div class="pager">${prev}${next}</div>`;
+};
+
+/* Mémoire locale (cases cochées, entraînements envoyés) */
+const store = {get(k) { try { return JSON.parse(localStorage.getItem('logik-' + k) || '{}'); } catch (e) { return {}; } }, set(k, v) { try { localStorage.setItem('logik-' + k, JSON.stringify(v)); } catch (e) {} }};
+
+/* Écran d'entraînement : un exercice à la fois */
+const practice = (ti, k, lv) => {
+ const th = themes[ti]; if (!th) return '';
+ const e = th.ex[k] || th.ex[0];
+ const hard = lv === 2 && e.texte2;
+ const txt = hard ? e.texte2 : e.texte, ind = hard ? e.indice2 : e.indice;
+ return `
+  <a class="back" href="#entrainement">← Toutes les notions</a>
+  <div class="exo-h"><h2>${esc(th.name)}</h2></div>
+  <span class="lvl ${hard ? 'hard' : ''}">${hard ? 'Niveau 2 · plus difficile' : 'Niveau 1 · classique'}</span>
+  <p class="step-n">${th.ex.length > 1 ? 'Exercice ' + (k + 1) + ' sur ' + th.ex.length + ' · ' : ''}Fais-le sur une feuille, puis envoie ta copie.</p>
+  <div class="enonce glass">${esc(txt).replace(/(?<=[.?!:;])\s(?=(\d{1,2}|[a-z])\.\s)/g, '<br>')}</div>
+  <button class="reveal" type="button" data-hint>Besoin d\u2019aide ? Voir l\u2019indice</button><div class="blk glass hintbox"><h3 style="color:var(--cyan)">Indice</h3><p>${esc(ind)}</p></div>
+  <div class="pager">${k > 0 ? `<a class="btn ghost" href="#t-${ti}-${k - 1}">← Précédent</a>` : '<span></span>'}${k < th.ex.length - 1 ? `<a class="btn ghost" href="#t-${ti}-${k + 1}">Exercice suivant →</a>` : ''}<a class="btn" data-sent="${esc(th.name)}" href="${esc(formFor(th, txt, hard ? 2 : 1))}">J\u2019ai fini : envoyer ma copie</a></div>
+  ${e.texte2 ? (hard ? `<div class="harder glass"><b>Trop dur pour l\u2019instant ?</b><a class="btn ghost" href="#t-${ti}-${k}">← Revenir au niveau 1</a></div>` : `<div class="harder glass"><b>Trop facile ? Passe au niveau supérieur.</b><a class="btn ghost" href="#t-${ti}-${k}-2">Passer à un exercice plus compliqué</a></div>`) : ''}
+  <p class="lbl" style="margin-top:12px">Pas besoin de renvoyer l\u2019énoncé : Logik sait déjà sur quel exercice tu travailles.</p>`;
+};
+$('themes').innerHTML = themes.length ? themes.map((th, i) => `
+ <div class="theme glass">
+  <span class="tag ${th.err ? '' : 'done'}">${th.err ? 'À retravailler' : 'Pour aller plus loin'}</span>
+  <h3>${esc(th.name)}</h3>
+  <p>${th.ex.length} exercice${th.ex.length > 1 ? 's' : ''} · ${th.ex.some(e => e.texte2) ? '2 niveaux de difficulté' : '1 niveau'}</p>
+  <a class="btn" href="#t-${i}-0">Commencer</a>
+ </div>`).join('') : '<div class="glass empty">Tes exercices d\u2019entraînement apparaîtront ici après ta première correction.</div>';
+
+/* À travailler : priorités, étapes, interactif */
+const A = ELEVE.aTravailler || [];
+const lastG = groups[0] || {items: []};
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ');
+const words = s => norm(s).split(/\s+/).filter(w => w.length > 3);
+const relatedEx = n => {
+ let k = lastG.items.findIndex(c => c.notion && norm(c.notion) === norm(n.notion));
+ if (k < 0) { const m = String(n.detail || '').match(/Ex\.\s*(\d+)/); if (m) k = lastG.items.findIndex(c => new RegExp('Exercice ' + m[1] + '\\b').test(c.titre)); }
+ if (k < 0) { const w = words(n.notion); k = lastG.items.findIndex(c => words(themeOf(c)).some(x => w.includes(x))); }
+ return k;
+};
+const themeFor = n => { const k = relatedEx(n); if (k >= 0) return themeIndex(lastG.items[k]); const w = words(n.notion); return themes.findIndex(th => words(th.name).some(x => w.includes(x))); };
+const renderTrav = () => {
+ const rev = store.get('revu'), sent = store.get('sent');
+ const done = A.filter(t => t.statut === 'ok').length;
+ const nowT = A.filter(t => t.statut === 'now'), later = A.filter(t => t.statut === 'later'), okT = A.filter(t => t.statut === 'ok');
+ const stepsOf = n => { const ti = themeFor(n); const key = norm(n.notion); return 1 + (rev[key] ? 1 : 0) + ((sent[norm(ti >= 0 ? themes[ti].name : n.notion)] || sent[key]) ? 1 : 0) + (n.statut === 'ok' ? 1 : 0); };
+ const prio = A.filter(t => t.statut !== 'later');
+ const pct = prio.length ? Math.round(prio.reduce((s, n) => s + stepsOf(n), 0) / (prio.length * 4) * 100) : 0;
+ const card = (n, idx, open) => {
+  const k = relatedEx(n), ti = themeFor(n), c = k >= 0 ? lastG.items[k] : null;
+  const err = c && c.erreurs && c.erreurs[0];
+  const key = norm(n.notion);
+  const st = [true, !!rev[key], !!sent[norm(ti >= 0 ? themes[ti].name : n.notion)] || !!sent[key], n.statut === 'ok'];
+  const lbl = ['Erreur repérée', 'Règle revue', 'Entraînement envoyé', 'Maîtrisée'];
+  const cur = st.lastIndexOf(true);
+  return `<details class="nt glass ${n.statut === 'ok' ? 'done' : ''}" ${open ? 'open' : ''}>
+   <summary><span class="rank">${n.statut === 'ok' ? '✓' : idx}</span><span class="nm">${esc(n.notion)}</span><span class="arrow">›</span>
+    <span class="steps4">${st.map((s, i) => `<i class="dot ${s ? (i === 3 ? 'ok' : 'on') : ''}"></i>`).join('')}<span>${lbl[cur]}</span></span></summary>
+   <div class="nt-b">
+    <p class="gist"><b>Ce qui coince :</b> ${esc(c && untreated(c) ? 'exercice laissé blanc, il te manque la méthode du cours.' : firstSentence(err ? err.logique : n.detail))}</p>
+    <div class="nt-acts">${ti >= 0 ? `<a class="btn" href="#t-${ti}-0">S\u2019entraîner</a>` : ''}<button class="btn ghost" type="button" data-detail>Voir mon erreur en détail</button></div>
+    <div class="detail" hidden>
+     ${err ? `<div class="mini ko"><b>Ton erreur${c ? ' · ' + esc(err.ou) : ''}</b>${esc(err.logique)}</div>` : `<div class="mini ko"><b>Pourquoi</b>${esc(n.detail)}</div>`}
+     ${c ? `<div class="mini rule"><b>À retenir</b>${esc(c.indice)}</div>` : ''}
+     ${k >= 0 ? `<div class="nt-acts"><a class="btn ghost" href="#e-0-${k}">Revoir l\u2019exercice dans ma correction</a></div>` : ''}
+    </div>
+    ${n.statut !== 'ok' ? `<label class="check"><input type="checkbox" data-revu="${esc(key)}" ${rev[key] ? 'checked' : ''}> J\u2019ai relu la règle et je l\u2019ai comprise</label>` : ''}
+   </div></details>`;
+ };
+ $('trav').innerHTML = A.length ? `
+  <div class="goal glass"><div class="ring" style="background:conic-gradient(var(--cyan) ${pct * 3.6}deg,rgba(255,255,255,.08) 0)"><span style="background:var(--bg);width:66px;height:66px;border-radius:50%;display:grid;place-items:center">${pct} %</span></div>
+   <div><h3>Tes ${nowT.length} priorités : ${pct} % du chemin fait${done ? ' · ' + done + ' maîtrisée' + (done > 1 ? 's' : '') : ''}</h3><p>Pour chaque notion : relis la règle, entraîne-toi, puis envoie ta copie. Elle passe en vert quand tu la réussis deux fois.</p></div></div>
+  ${nowT.length ? `<p class="sub-t">Tes priorités, dans l\u2019ordre</p>${nowT.map((n, i) => card(n, i + 1, false)).join('')}` : ''}
+  ${later.length ? `<details class="why"><summary>Ensuite : ${later.length} autre${later.length > 1 ? 's' : ''} notion${later.length > 1 ? 's' : ''}</summary>${later.map((n, i) => card(n, nowT.length + i + 1, false)).join('')}</details>` : ''}
+  ${okT.length ? `<p class="sub-t">Maîtrisées</p>${okT.map(n => card(n, '✓', false)).join('')}` : ''}`
+  : '<div class="glass empty">Rien à retravailler pour l\u2019instant.</div>';
+};
+renderTrav();
+document.body.addEventListener('click', e => {
+ const m = e.target.closest('[data-more]'); if (m) { m.previousElementSibling.hidden = false; m.remove(); return; }
+ const d = e.target.closest('[data-detail]'); if (d) { const box = d.closest('.nt-b').querySelector('.detail'); box.hidden = !box.hidden; d.textContent = box.hidden ? 'Voir mon erreur en détail' : 'Masquer le détail'; }
+});
+$('trav').addEventListener('change', e => { const c = e.target.closest('[data-revu]'); if (!c) return; const d = store.get('revu'); c.checked ? d[c.dataset.revu] = 1 : delete d[c.dataset.revu]; store.set('revu', d); const open = [...document.querySelectorAll('#trav details[open]')].map(x => x.querySelector('.nm') && x.querySelector('.nm').textContent); renderTrav(); document.querySelectorAll('#trav details').forEach(x => { const nm = x.querySelector('.nm'); if (nm && open.includes(nm.textContent)) x.open = true; if (!nm && open.length) x.open = x.open; }); });
+
+/* Progression : une note par copie envoyée */
+const heads = groups.map(g => g.head).filter(isNum);
+const moy = heads.length ? heads.reduce((s, c) => s + c.note / c.sur * 20, 0) / heads.length : 0;
+const nbErr = C.filter(c => !isBilan(c)).reduce((s, c) => s + (c.erreurs || []).length, 0);
+const nbOk = (ELEVE.aTravailler || []).filter(t => t.statut === 'ok').length;
+$('kpis').innerHTML = [[heads.length, 'copies corrigées'], [heads.length ? fr(moy.toFixed(1)) + '/20' : '–', 'moyenne'], [nbErr, 'erreurs repérées'], [nbOk, 'notions maîtrisées']]
+ .map(k => `<div class="kpi glass"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('');
+const types = ['Calcul', 'Méthode', 'Rédaction', 'Cours pas su'];
+const cnt = types.map(t => C.filter(c => !isBilan(c)).reduce((s, c) => s + (c.erreurs || []).filter(e => e.type === t).length, 0));
+const mx = Math.max(1, ...cnt);
+$('types').innerHTML = types.map((t, i) => `<div class="row"><span>${esc(t)}</span><span>${cnt[i]}</span><div class="bar"><i style="width:${cnt[i] / mx * 100}%"></i></div></div>`).join('');
+
+/* Historique : une ligne par ancienne copie */
+$('hist').innerHTML = groups.length > 1 ? '<div class="list">' + groups.slice(1).map((g, i) => `
+ <a class="ex-row glass" href="#c-${i + 1}"><span class="n">${esc(clean(g.head.titre))}</span><span class="chip ${tone(g.head)}">${score(g.head)}<i>›</i></span><span class="s">${esc(g.head.date)}</span></a>`).join('') + '</div>' : '<div class="glass empty">Tes anciennes copies apparaîtront ici.</div>';
+
+/* Navigation par onglets : une seule partie affichée à la fois */
+const views = ['accueil', 'derniere', 'entrainement', 'travail', 'progres', 'historique', 'exo'];
+const links = [...document.querySelectorAll('.tabs a')];
+const show = () => {
+ const hsh = location.hash.slice(1);
+ let v = 'accueil', tab = 'accueil';
+ let m;
+ if (hsh === 'derniere') { v = 'derniere'; tab = 'derniere'; $('last').innerHTML = correction(0); }
+ else if ((m = hsh.match(/^c-(\d+)$/))) { v = 'derniere'; tab = 'historique'; $('last').innerHTML = correction(+m[1]); }
+ else if ((m = hsh.match(/^e-(\d+)-(\d+)$/))) { v = 'exo'; tab = +m[1] === 0 ? 'derniere' : 'historique'; $('exoBody').innerHTML = exercise(+m[1], +m[2]); }
+ else if ((m = hsh.match(/^t-(\d+)-(\d+)(?:-(2))?$/))) { v = 'exo'; tab = 'entrainement'; $('exoBody').innerHTML = practice(+m[1], +m[2], m[3] ? 2 : 1); }
+ else if (views.includes(hsh) && hsh !== 'exo') { v = hsh; tab = hsh; }
+ views.forEach(id => { $(id).hidden = id !== v; });
+ links.forEach(a => { const on = a.getAttribute('href') === '#' + tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+ window.scrollTo({top: 0});
+};
+$('exoBody').addEventListener('click', e => {
+ const b = e.target.closest('[data-hint]'); if (b) { b.nextElementSibling.classList.add('on'); b.remove(); }
+ const s = e.target.closest('[data-sent]'); if (s) { const d = store.get('sent'); d[s.dataset.sent.toLowerCase()] = 1; store.set('sent', d); renderTrav(); }
+});
+window.addEventListener('hashchange', show); show();
+
+/* Compte à rebours : correction automatique vers la 50e minute de chaque heure */
+const RUN_MIN = 57;
+const tick = () => {
+ if (!$('mins')) return;
+ const d = new Date(); const m = d.getMinutes() + d.getSeconds() / 60;
+ let left = RUN_MIN - m; if (left <= 0) left += 60;
+ $('mins').textContent = Math.ceil(left) + ' min';
+ $('pbar').style.width = Math.round((60 - left) / 60 * 100) + '%';
+};
+tick(); setInterval(tick, 15000);
+}
+
+</script>
+<script>
+(async () => {
+ const box = document.getElementById('chargement');
+ const fin = msg => { box.innerHTML = '<div><p style="color:var(--ink);font:700 22px Space Grotesk,sans-serif;margin:0 0 10px">' + msg + '</p><a class="btn" href="index.html#espace">Retour à la connexion</a></div>'; };
+ document.getElementById('logout').addEventListener('click', e => { e.preventDefault(); Logik.store.del(); location.href = 'index.html'; });
+ let data = null;
+ try {
+  if (/[?&]exemple\b/.test(location.search)) {
+   data = await (await fetch('exemple.json', {cache: 'no-store'})).json();
+  } else {
+   const k = Logik.store.get();
+   if (!k) { location.replace('index.html#espace'); return; }
+   data = await Logik.lire(k);
+   if (!data) { location.replace('index.html#espace'); return; }
+  }
+ } catch (e) { fin('Impossible d\u2019ouvrir ton espace pour l\u2019instant. Vérifie ta connexion et réessaie.'); return; }
+ demarrer(data);
+ box.hidden = true;
+})();
+</script>
+</body>
+</html>
